@@ -91,7 +91,18 @@
     </div>
 
     <section class="board">
-      <h2>留言板</h2>
+      <h2>在线留言板</h2>
+      <p class="hint">所有人共享，留言保存在服务器，跨设备可见。</p>
+      <div class="row">
+        <input id="onlineInput" type="text" maxlength="200" placeholder="写点什么…">
+        <button id="onlineAddBtn">留言</button>
+      </div>
+      <ul id="onlineList"></ul>
+      <p class="empty" id="onlineTip">在线留言暂不可用（部署后端后生效）。</p>
+    </section>
+
+    <section class="board">
+      <h2>本机留言板</h2>
       <p class="hint">内容只保存在当前浏览器，换设备或清除缓存后不会保留。</p>
       <div class="row">
         <input id="msgInput" type="text" maxlength="200" placeholder="写点什么…">
@@ -157,6 +168,58 @@
     });
 
     render();
+
+    // ===== 在线留言板（后端 /api/messages）=====
+    var oInput = document.getElementById('onlineInput');
+    var oList = document.getElementById('onlineList');
+    var oTip = document.getElementById('onlineTip');
+
+    function fmtTime(iso){
+      try {
+        var d = new Date(iso);
+        return (d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');
+      } catch(e){ return ''; }
+    }
+    function renderOnline(arr){
+      oList.innerHTML = '';
+      oTip.style.display = arr.length ? 'none' : 'block';
+      arr.forEach(function(m){
+        var li = document.createElement('li');
+        var span = document.createElement('span');
+        span.className = 'msg';
+        span.textContent = m.text;
+        var time = document.createElement('span');
+        time.className = 'del';
+        time.textContent = fmtTime(m.time);
+        li.appendChild(span);
+        li.appendChild(time);
+        oList.appendChild(li);
+      });
+    }
+    async function loadOnline(){
+      try {
+        var res = await fetch('/api/messages');
+        var data = await res.json();
+        if(data.ok) renderOnline(data.list || []);
+      } catch(e){ oTip.style.display = 'block'; }
+    }
+    document.getElementById('onlineAddBtn').onclick = async function(){
+      var text = oInput.value.trim();
+      if(!text) return;
+      try {
+        await fetch('/api/messages', {
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({text:text})
+        });
+        oInput.value = '';
+        loadOnline();
+      } catch(e){ oTip.style.display = 'block'; }
+    };
+    oInput.addEventListener('keydown', function(e){
+      if(e.key === 'Enter') document.getElementById('onlineAddBtn').click();
+    });
+    loadOnline();
   </script>
 </body>
 </html>
