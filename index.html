@@ -20,17 +20,11 @@
     background:var(--bg);color:var(--text);min-height:100vh;
     display:flex;flex-direction:column;
   }
-  header{
-    padding:48px 24px 24px;text-align:center;
-  }
+  header{padding:48px 24px 24px;text-align:center;}
   header h1{font-size:28px;letter-spacing:1px}
   header p{color:var(--sub);margin-top:8px;font-size:15px}
-  main{
-    flex:1;width:100%;max-width:960px;margin:0 auto;padding:16px 24px 40px;
-  }
-  .grid{
-    display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;
-  }
+  main{flex:1;width:100%;max-width:960px;margin:0 auto;padding:16px 24px 40px;}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;}
   a.card{
     display:block;background:var(--card);border:1px solid var(--border);border-radius:14px;
     padding:22px;text-decoration:none;color:var(--text);transition:.15s ease;
@@ -43,9 +37,30 @@
   a.card h2{font-size:18px;margin-bottom:8px}
   a.card p{color:var(--sub);font-size:14px;line-height:1.6}
   a.card.placeholder{opacity:.55}
-  footer{
-    text-align:center;padding:24px;color:var(--sub);font-size:13px;border-top:1px solid var(--border);
+
+  .board{margin-top:36px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px;}
+  .board h2{font-size:18px;margin-bottom:6px}
+  .board .hint{color:var(--sub);font-size:13px;margin-bottom:16px}
+  .board .row{display:flex;gap:10px;}
+  .board input{
+    flex:1;background:#10161c;border:1px solid var(--border);border-radius:10px;
+    color:var(--text);padding:12px 14px;font-size:14px;outline:none;
   }
+  .board input:focus{border-color:var(--accent)}
+  .board button{
+    background:var(--accent);color:#06281c;border:none;border-radius:10px;
+    padding:12px 18px;font-size:14px;font-weight:600;cursor:pointer;
+  }
+  .board ul{list-style:none;margin-top:16px;display:flex;flex-direction:column;gap:10px;}
+  .board li{
+    background:#10161c;border:1px solid var(--border);border-radius:10px;
+    padding:12px 14px;display:flex;justify-content:space-between;gap:12px;align-items:center;
+  }
+  .board li .msg{font-size:14px;word-break:break-all;}
+  .board li .del{color:var(--sub);cursor:pointer;font-size:13px;background:none;border:none;}
+  .board li .del:hover{color:#ff6b6b}
+  .empty{color:var(--sub);font-size:13px;margin-top:16px}
+  footer{text-align:center;padding:24px;color:var(--sub);font-size:13px;border-top:1px solid var(--border);}
 </style>
 </head>
 <body>
@@ -74,6 +89,17 @@
         <p>这里可以继续补充新的页面与链接。</p>
       </a>
     </div>
+
+    <section class="board">
+      <h2>留言板</h2>
+      <p class="hint">内容只保存在当前浏览器，换设备或清除缓存后不会保留。</p>
+      <div class="row">
+        <input id="msgInput" type="text" maxlength="200" placeholder="写点什么…">
+        <button id="addBtn">留言</button>
+      </div>
+      <ul id="msgList"></ul>
+      <p class="empty" id="emptyTip">还没有留言。</p>
+    </section>
   </main>
 
   <footer>
@@ -82,6 +108,55 @@
 
   <script>
     document.getElementById('year').textContent = new Date().getFullYear();
+
+    var KEY = 'toolbox_messages';
+    var input = document.getElementById('msgInput');
+    var list = document.getElementById('msgList');
+    var emptyTip = document.getElementById('emptyTip');
+
+    function load(){
+      try { return JSON.parse(localStorage.getItem(KEY)) || []; }
+      catch(e){ return []; }
+    }
+    function save(arr){ localStorage.setItem(KEY, JSON.stringify(arr)); }
+
+    function render(){
+      var arr = load();
+      list.innerHTML = '';
+      emptyTip.style.display = arr.length ? 'none' : 'block';
+      arr.forEach(function(text, i){
+        var li = document.createElement('li');
+        var span = document.createElement('span');
+        span.className = 'msg';
+        span.textContent = text;
+        var del = document.createElement('button');
+        del.className = 'del';
+        del.textContent = '删除';
+        del.onclick = function(){
+          arr.splice(i, 1);
+          save(arr);
+          render();
+        };
+        li.appendChild(span);
+        li.appendChild(del);
+        list.appendChild(li);
+      });
+    }
+
+    document.getElementById('addBtn').onclick = function(){
+      var text = input.value.trim();
+      if(!text) return;
+      var arr = load();
+      arr.push(text);
+      save(arr);
+      input.value = '';
+      render();
+    };
+    input.addEventListener('keydown', function(e){
+      if(e.key === 'Enter') document.getElementById('addBtn').click();
+    });
+
+    render();
   </script>
 </body>
 </html>
