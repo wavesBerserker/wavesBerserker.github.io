@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "force": true,
-  "scriptUrl": "https://wavesberserker.github.io/ca/script.js",
+  "scriptUrl": "https://raw.githubusercontent.com/wavesBerserker/wavesBerserker.github.io/main/ca/script.js",
   "announcement": {
     "show": true,
     "title": "更新公告",
