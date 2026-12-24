@@ -1,10 +1,20 @@
 {
   "version": "1.0.1",
-  "force": true,
-  "scriptUrl": "https://raw.githubusercontent.com/wavesBerserker/wavesBerserker.github.io/main/ca/script.js",
+  "minVersion": "",
+  "force": false,
+  "allowSkip": true,
+  "scriptUrl": "",
+  "scriptSha1": "",
+  "appEnabled": true,
+  "disabledReason": "",
   "announcement": {
+    "id": "",
     "show": true,
     "title": "你好",
+    "imageUrl": "",
+    "linkUrl": "",
+    "linkText": "",
+    "updatedAt": "",
     "items": [
       "111"
     ]
