@@ -4,10 +4,9 @@
   "scriptUrl": "https://raw.githubusercontent.com/wavesBerserker/wavesBerserker.github.io/main/ca/script.js",
   "announcement": {
     "show": true,
-    "title": "更新公告",
+    "title": "你好",
     "items": [
-      "1. 添加云端更新与公告弹窗",
-      "2. 去除旧版多余说明"
+      "111"
     ]
   }
 }
