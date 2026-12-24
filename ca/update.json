@@ -1,0 +1,13 @@
+{
+  "version": "1.0.0",
+  "force": true,
+  "scriptUrl": "https://wavesberserker.github.io/ca/script.js",
+  "announcement": {
+    "show": true,
+    "title": "更新公告",
+    "items": [
+      "1. 添加云端更新与公告弹窗",
+      "2. 去除旧版多余说明"
+    ]
+  }
+}
