@@ -104,6 +104,25 @@
     }).then(function(r){ return r.json().then(function(d){ if(!r.ok || !d.ok) throw new Error((d && d.error) || "请求失败"); return d; }); });
   }
 
+  function copyText(text, cb){
+    function fallback(){
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        if (cb) cb();
+      } catch (e) {}
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function(){ if (cb) cb(); }).catch(fallback);
+    } else { fallback(); }
+  }
+
   function render(){
     var codesEl = $("codes"), bannedEl = $("banned"), i;
     codesEl.innerHTML = "";
@@ -117,6 +136,12 @@
           var t = document.createElement("span");
           t.className = "t";
           t.textContent = code;
+          var cb = document.createElement("button");
+          cb.textContent = "复制";
+          cb.style.marginRight = "6px";
+          cb.onclick = function(){
+            copyText(code, function(){ status("已复制：" + code, true); });
+          };
           var b = document.createElement("button");
           b.textContent = "删除";
           b.onclick = function(){
@@ -127,6 +152,7 @@
               .catch(function(e){ b.disabled = false; status(e.message, false); });
           };
           row.appendChild(t);
+          row.appendChild(cb);
           row.appendChild(b);
           codesEl.appendChild(row);
         })(state.codes[i]);
@@ -229,24 +255,7 @@
   $("copyCodes").onclick = function(){
     var list = state.codes || [];
     if (!list.length) { status("没有兑换码可复制", false); return; }
-    var text = list.join("\n");
-    function done(){ status("已复制 " + list.length + " 个兑换码", true); }
-    function fallback(){
-      try {
-        var ta = document.createElement("textarea");
-        ta.value = text;
-        ta.style.position = "fixed";
-        ta.style.opacity = "0";
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand("copy");
-        document.body.removeChild(ta);
-        done();
-      } catch (e) { status("复制失败，请手动复制", false); }
-    }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(done).catch(fallback);
-    } else { fallback(); }
+    copyText(list.join("\n"), function(){ status("已复制 " + list.length + " 个兑换码", true); });
   };
 
   $("clearCodes").onclick = function(){
