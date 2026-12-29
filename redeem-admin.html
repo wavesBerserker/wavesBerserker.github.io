@@ -138,13 +138,40 @@
       quotaEl.innerHTML = '<div class="empty">暂无额度记录</div>';
     } else {
       for (i = 0; i < qkeys.length; i++) {
-        var qrow = document.createElement("div");
-        qrow.className = "item";
-        var qt = document.createElement("span");
-        qt.className = "t";
-        qt.textContent = "设备码：" + qkeys[i] + "　额度：" + state.quota[qkeys[i]];
-        qrow.appendChild(qt);
-        quotaEl.appendChild(qrow);
+        (function(dev, cur){
+          var qrow = document.createElement("div");
+          qrow.className = "item";
+          var qt = document.createElement("span");
+          qt.className = "t";
+          qt.textContent = "设备码：" + dev + "　额度：" + cur;
+          var eb = document.createElement("button");
+          eb.textContent = "修改";
+          eb.style.marginRight = "6px";
+          eb.onclick = function(){
+            if (eb.disabled) return;
+            var v = window.prompt("输入新额度（填0自动删除）", String(cur));
+            if (v === null) return;
+            var n = parseInt(v, 10);
+            if (isNaN(n) || n < 0) { status("额度填数字，0 或正整数", false); return; }
+            eb.disabled = true;
+            api({ action: "setQuota", device: dev, quota: n, key: keyEl.value.trim() })
+              .then(function(d){ state.quota = d.quota || {}; render(); status(n === 0 ? "已设为0并删除" : "已修改为 " + n, true); })
+              .catch(function(e){ eb.disabled = false; status(e.message, false); });
+          };
+          var db = document.createElement("button");
+          db.textContent = "删除";
+          db.onclick = function(){
+            if (db.disabled) return;
+            db.disabled = true;
+            api({ action: "deleteQuota", device: dev, key: keyEl.value.trim() })
+              .then(function(d){ state.quota = d.quota || {}; render(); status("已删除", true); })
+              .catch(function(e){ db.disabled = false; status(e.message, false); });
+          };
+          qrow.appendChild(qt);
+          qrow.appendChild(eb);
+          qrow.appendChild(db);
+          quotaEl.appendChild(qrow);
+        })(qkeys[i], state.quota[qkeys[i]]);
       }
     }
     bannedEl.innerHTML = "";
@@ -211,7 +238,7 @@
     if (!dev) { status("先填设备码", false); return; }
     $("ban").disabled = true;
     api({ action: "ban", device: dev, key: keyEl.value.trim() })
-      .then(function(d){ state.codes = d.codes || []; state.banned = d.banned || []; state.quota = d.quota || state.quota; render(); status("已拉黑", true); })
+      .then(function(d){ state.codes = d.codes || []; state.banned = d.banned || []; render(); status("已拉黑", true); })
       .catch(function(e){ status(e.message, false); })
       .then(function(){ $("ban").disabled = false; });
   };
@@ -221,7 +248,7 @@
     if (!dev) { status("先填设备码", false); return; }
     $("unban").disabled = true;
     api({ action: "unban", device: dev, key: keyEl.value.trim() })
-      .then(function(d){ state.codes = d.codes || []; state.banned = d.banned || []; state.quota = d.quota || state.quota; render(); status("已解除", true); })
+      .then(function(d){ state.codes = d.codes || []; state.banned = d.banned || []; render(); status("已解除", true); })
       .catch(function(e){ status(e.message, false); })
       .then(function(){ $("unban").disabled = false; });
   };
@@ -229,7 +256,7 @@
   $("clearBanned").onclick = function(){
     $("clearBanned").disabled = true;
     api({ action: "clearBanned", key: keyEl.value.trim() })
-      .then(function(d){ state.codes = d.codes || []; state.banned = d.banned || []; state.quota = d.quota || state.quota; render(); status("已清空黑名单", true); })
+      .then(function(d){ state.codes = d.codes || []; state.banned = d.banned || []; render(); status("已清空黑名单", true); })
       .catch(function(e){ status(e.message, false); })
       .then(function(){ $("clearBanned").disabled = false; });
   };
