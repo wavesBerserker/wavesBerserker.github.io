@@ -56,6 +56,7 @@
     <input type="number" id="count" value="3" min="1" max="50">
     <div class="row">
       <button id="gen">生成兑换码</button>
+      <button class="ghost" id="copyCodes">一键复制</button>
       <button class="warn" id="clearCodes">清空全部</button>
     </div>
     <div id="codes"></div>
@@ -223,6 +224,29 @@
       .then(function(d){ state.codes = d.codes || []; state.banned = d.banned || []; render(); status("已生成 " + (d.added || []).length + " 个，每个 +" + cv + " 额度", true); })
       .catch(function(e){ status(e.message, false); })
       .then(function(){ $("gen").disabled = false; });
+  };
+
+  $("copyCodes").onclick = function(){
+    var list = state.codes || [];
+    if (!list.length) { status("没有兑换码可复制", false); return; }
+    var text = list.join("\n");
+    function done(){ status("已复制 " + list.length + " 个兑换码", true); }
+    function fallback(){
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        done();
+      } catch (e) { status("复制失败，请手动复制", false); }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(fallback);
+    } else { fallback(); }
   };
 
   $("clearCodes").onclick = function(){
