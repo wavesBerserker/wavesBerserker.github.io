@@ -75,6 +75,20 @@
   </section>
 
   <section class="card">
+    <h2>公告</h2>
+    <label>公告标题</label>
+    <input type="text" id="annTitle" placeholder="公告标题">
+    <label style="margin-top:10px">公告内容（一行一条）</label>
+    <textarea id="annItems" rows="5" style="width:100%;background:#10161c;border:1px solid var(--border);border-radius:10px;color:var(--text);padding:10px 12px;font-size:14px;outline:none"></textarea>
+    <label style="margin-top:10px">公告ID（换一个就会重新弹）</label>
+    <input type="text" id="annId" placeholder="留空则自动生成">
+    <div class="row">
+      <button id="sendAnn">发送公告</button>
+      <button class="ghost" id="loadAnn">读取当前公告</button>
+    </div>
+  </section>
+
+  <section class="card">
     <h2>设备余额</h2>
     <div id="quotas"></div>
   </section>
@@ -292,6 +306,35 @@
       .then(function(d){ state.codes = d.codes || []; state.banned = d.banned || []; render(); status("已清空黑名单", true); })
       .catch(function(e){ status(e.message, false); })
       .then(function(){ $("clearBanned").disabled = false; });
+  };
+
+  var annCfg = null;
+  $("loadAnn").onclick = function(){
+    api({ action: "getConfig" }).then(function(d){
+      annCfg = d.config || {};
+      var a = annCfg.announcement || {};
+      $("annTitle").value = a.title || "";
+      $("annItems").value = (a.items || []).join("\n");
+      $("annId").value = a.id || "";
+      status("已读取公告", true);
+    }).catch(function(e){ status(e.message, false); });
+  };
+  $("sendAnn").onclick = function(){
+    var title = $("annTitle").value.trim();
+    var items = $("annItems").value.split("\n").map(function(x){ return x.trim(); }).filter(function(x){ return x; });
+    if (!title || !items.length) { status("标题和内容都要填", false); return; }
+    function send(baseCfg){
+      var cfg = baseCfg || { version: "1.0.1", minVersion: "", force: false, allowSkip: true, scriptUrl: "", scriptSha1: "", appEnabled: true, disabledReason: "" };
+      var id = $("annId").value.trim() || String(Date.now());
+      cfg.announcement = { id: id, show: true, title: title, imageUrl: "", linkUrl: "", linkText: "", updatedAt: new Date().toISOString().slice(0,10), items: items };
+      $("sendAnn").disabled = true;
+      api({ action: "setConfig", key: keyEl.value.trim(), config: cfg })
+        .then(function(){ status("公告已发送（秒生效）", true); })
+        .catch(function(e){ status(e.message, false); })
+        .then(function(){ $("sendAnn").disabled = false; });
+    }
+    if (annCfg) { send(annCfg); }
+    else { api({ action: "getConfig" }).then(function(d){ send(d.config || null); }).catch(function(){ send(null); }); }
   };
 
   if (keyEl.value.trim()) load();
