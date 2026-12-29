@@ -50,7 +50,9 @@
 
   <section class="card">
     <h2>兑换码</h2>
-    <label>生成数量（1~50）</label>
+    <label>每个兑换码给的额度</label>
+    <input type="number" id="codeValue" value="100" min="1">
+    <label style="margin-top:12px">生成数量（1~50）</label>
     <input type="number" id="count" value="3" min="1" max="50">
     <div class="row">
       <button id="gen">生成兑换码</button>
@@ -70,6 +72,11 @@
     </div>
     <div id="banned"></div>
   </section>
+
+  <section class="card">
+    <h2>设备余额</h2>
+    <div id="quotas"></div>
+  </section>
 </main>
 <script>
 (function(){
@@ -78,7 +85,7 @@
   var $ = function(id){ return document.getElementById(id); };
   var keyEl = $("key"), statusEl = $("status");
   keyEl.value = localStorage.getItem("redeem_key") || "";
-  var state = { codes: [], banned: [] };
+  var state = { codes: [], banned: [], quota: {} };
 
   function status(msg, ok){
     statusEl.textContent = msg || "";
@@ -124,6 +131,22 @@
         })(state.codes[i]);
       }
     }
+    var quotaEl = $("quotas");
+    quotaEl.innerHTML = "";
+    var qkeys = Object.keys(state.quota || {});
+    if (!qkeys.length) {
+      quotaEl.innerHTML = '<div class="empty">暂无额度记录</div>';
+    } else {
+      for (i = 0; i < qkeys.length; i++) {
+        var qrow = document.createElement("div");
+        qrow.className = "item";
+        var qt = document.createElement("span");
+        qt.className = "t";
+        qt.textContent = qkeys[i] + "　额度：" + state.quota[qkeys[i]];
+        qrow.appendChild(qt);
+        quotaEl.appendChild(qrow);
+      }
+    }
     bannedEl.innerHTML = "";
     if (!state.banned.length) {
       bannedEl.innerHTML = '<div class="empty">暂无拉黑设备</div>';
@@ -157,7 +180,7 @@
     if (!key) { status("先填后台口令", false); return; }
     localStorage.setItem("redeem_key", key);
     api({ action: "list", key: key })
-      .then(function(d){ state.codes = d.codes || []; state.banned = d.banned || []; render(); status("已连接", true); })
+      .then(function(d){ state.codes = d.codes || []; state.banned = d.banned || []; state.quota = d.quota || {}; if (d.codeValue) $("codeValue").value = d.codeValue; render(); status("已连接", true); })
       .catch(function(e){ status(e.message, false); });
   }
 
@@ -168,8 +191,9 @@
     var n = parseInt($("count").value, 10);
     if (!(n >= 1 && n <= 50)) { status("数量填 1~50", false); return; }
     $("gen").disabled = true;
-    api({ action: "generate", count: n, key: keyEl.value.trim() })
-      .then(function(d){ state.codes = d.codes || []; state.banned = d.banned || []; render(); status("已生成 " + (d.added || []).length + " 个", true); })
+    var cv = parseInt($("codeValue").value, 10) || 100;
+    api({ action: "generate", count: n, value: cv, key: keyEl.value.trim() })
+      .then(function(d){ state.codes = d.codes || []; state.banned = d.banned || []; render(); status("已生成 " + (d.added || []).length + " 个，每个 +" + cv + " 额度", true); })
       .catch(function(e){ status(e.message, false); })
       .then(function(){ $("gen").disabled = false; });
   };
