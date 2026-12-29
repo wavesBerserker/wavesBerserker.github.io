@@ -142,7 +142,7 @@
         qrow.className = "item";
         var qt = document.createElement("span");
         qt.className = "t";
-        qt.textContent = qkeys[i] + "　额度：" + state.quota[qkeys[i]];
+        qt.textContent = "设备码：" + qkeys[i] + "　额度：" + state.quota[qkeys[i]];
         qrow.appendChild(qt);
         quotaEl.appendChild(qrow);
       }
@@ -211,7 +211,7 @@
     if (!dev) { status("先填设备码", false); return; }
     $("ban").disabled = true;
     api({ action: "ban", device: dev, key: keyEl.value.trim() })
-      .then(function(d){ state.codes = d.codes || []; state.banned = d.banned || []; render(); status("已拉黑", true); })
+      .then(function(d){ state.codes = d.codes || []; state.banned = d.banned || []; state.quota = d.quota || state.quota; render(); status("已拉黑", true); })
       .catch(function(e){ status(e.message, false); })
       .then(function(){ $("ban").disabled = false; });
   };
@@ -221,7 +221,7 @@
     if (!dev) { status("先填设备码", false); return; }
     $("unban").disabled = true;
     api({ action: "unban", device: dev, key: keyEl.value.trim() })
-      .then(function(d){ state.codes = d.codes || []; state.banned = d.banned || []; render(); status("已解除", true); })
+      .then(function(d){ state.codes = d.codes || []; state.banned = d.banned || []; state.quota = d.quota || state.quota; render(); status("已解除", true); })
       .catch(function(e){ status(e.message, false); })
       .then(function(){ $("unban").disabled = false; });
   };
@@ -229,7 +229,7 @@
   $("clearBanned").onclick = function(){
     $("clearBanned").disabled = true;
     api({ action: "clearBanned", key: keyEl.value.trim() })
-      .then(function(d){ state.codes = d.codes || []; state.banned = d.banned || []; render(); status("已清空黑名单", true); })
+      .then(function(d){ state.codes = d.codes || []; state.banned = d.banned || []; state.quota = d.quota || state.quota; render(); status("已清空黑名单", true); })
       .catch(function(e){ status(e.message, false); })
       .then(function(){ $("clearBanned").disabled = false; });
   };
